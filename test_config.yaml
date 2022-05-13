@@ -1,5 +1,5 @@
 schemaVersion: 2.0.0
 
 metadataTest:
-  exposedPorts: ["1194/udp"]
+  exposedPorts: ["1194"] #/udp
   cmd: ["/usr/sbin/openvpn", "--status", "/run/openvpn/server.status", "10", "--cd", "/etc/openvpn", "--config", "/etc/openvpn/server.conf", "--writepid", "/run/openvpn/server.pid"]
