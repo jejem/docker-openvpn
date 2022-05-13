@@ -1,0 +1,25 @@
+- hosts: prod
+  tasks:
+    - docker_compose:
+        project_name: openvpn
+        state: present
+        pull: yes
+        definition:
+          version: '3.6'
+
+          services:
+
+            openvpn:
+              image: docker.phyrexia.org/phyrexia.org/openvpn:latest
+              container_name: openvpn
+              network_mode: host
+              restart: always
+              cap_add:
+                - NET_ADMIN
+#              ports:
+#                - "1194:1194/udp"
+              volumes:
+                - /dev:/dev
+                - /etc/openvpn:/etc/openvpn
+                - /usr/share/easy-rsa/pki:/usr/share/easy-rsa/pki
+                - /usr/share/easy-rsa/vars:/usr/share/easy-rsa/vars
