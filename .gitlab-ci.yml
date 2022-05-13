@@ -1,0 +1,65 @@
+image: docker:stable
+
+#before_script:
+#  - echo $CI_REGISTRY_PASSWORD |docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+
+#after_script:
+#  - docker rmi $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+stages:
+  - build
+  - test
+  - deploy
+  - release
+
+build:
+  stage: build
+  only:
+    refs:
+      - master
+  script:
+    - echo $CI_REGISTRY_PASSWORD |docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker build --pull -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+test-docker:
+  stage: test
+  only:
+    refs:
+      - master
+  script:
+    - echo $CI_REGISTRY_PASSWORD |docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - wget https://storage.googleapis.com/container-structure-test/latest/container-structure-test-linux-amd64
+    - chmod +x container-structure-test-linux-amd64
+    - mv container-structure-test-linux-amd64 /usr/bin/container-structure-test
+    - container-structure-test test -i $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA -c test_config.yaml
+
+deploy:
+  stage: deploy
+  only:
+    refs:
+      - master
+  script:
+    - echo $CI_REGISTRY_PASSWORD |docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker rmi $CI_REGISTRY_IMAGE:latest
+
+release-prod:
+  stage: release
+  image: docker.phyrexia.org/docker-library/ansible-runner:latest
+  only:
+    refs:
+      - master
+  before_script:
+    - command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p /root/.ssh
+    - chmod 700 /root/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> /root/.ssh/known_hosts
+    - chmod 644 /root/.ssh/known_hosts
+  script:
+    - ansible-playbook -i hosts -l prod deploy.yml
