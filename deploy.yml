@@ -25,3 +25,4 @@
                 - /srv/openvpn/config/ccd:/etc/openvpn/ccd
                 - /srv/openvpn/easy-rsa/vars:/usr/share/easy-rsa/vars
                 - /srv/openvpn/easy-rsa/pki:/usr/share/easy-rsa/pki
+              command: --status /run/openvpn/server.status 10 --cd /etc/openvpn --config /etc/openvpn/server.conf --writepid /run/openvpn/server.pid
