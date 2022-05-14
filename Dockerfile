@@ -18,5 +18,3 @@ EXPOSE 1194/udp
 VOLUME ["/etc/openvpn", "/usr/share/easy-rsa/pki"]
 
 ENTRYPOINT ["/usr/sbin/openvpn"]
-
-CMD ["--help"]
