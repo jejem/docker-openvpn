@@ -1,7 +1,5 @@
-FROM debian:bullseye-slim
+FROM debian:bookworm-slim
 MAINTAINER Jérémy "Jejem" Desvages <jejem@phyrexia.org>
-
-ENV DEBIAN_FRONTEND noninteractive
 
 RUN set -eux; \
     apt-get update; \
