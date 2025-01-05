@@ -13,6 +13,6 @@ RUN mkdir -p /run/openvpn
 
 EXPOSE 1194/udp
 
-VOLUME ["/etc/openvpn", "/usr/share/easy-rsa/pki"]
+VOLUME ["/etc/openvpn"]
 
 ENTRYPOINT ["/usr/sbin/openvpn"]
