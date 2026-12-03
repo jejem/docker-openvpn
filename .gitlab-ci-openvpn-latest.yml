@@ -1,8 +1,6 @@
 build-openvpn-latest:
   stage: build
   only:
-    refs:
-      - master
     changes:
       - latest/*
   script:
@@ -13,8 +11,6 @@ test-openvpn-latest:
   stage: test
   needs: ["build-openvpn-latest"]
   only:
-    refs:
-      - master
     changes:
       - latest/*
   script:

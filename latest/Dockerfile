@@ -1,5 +1,5 @@
-FROM debian:trixie-slim
-MAINTAINER Jérémy "Jejem" Desvages <jejem@phyrexia.org>
+FROM debian:forky-slim
+LABEL maintainer="Jérémy \"Jejem\" Desvages <jejem@phyrexia.org>"
 
 RUN set -eux; \
     apt-get update; \
