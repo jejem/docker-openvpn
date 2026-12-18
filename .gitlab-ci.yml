@@ -9,4 +9,5 @@ stages:
   - deploy
 
 include:
-  - local: '.gitlab-ci-openvpn-latest.yml'
+  - local: '.gitlab-ci-openvpn-2.6.yml'
+  - local: '.gitlab-ci-openvpn-2.7.yml'

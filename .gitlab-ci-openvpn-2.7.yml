@@ -1,0 +1,45 @@
+build-openvpn-2.7:
+  stage: build
+  only:
+    changes:
+      - 2.7/*
+  script:
+    - docker build --pull -t $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA 2.7/
+    - docker push $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA
+
+test-openvpn-2.7:
+  stage: test
+  needs: ["build-openvpn-2.7"]
+  only:
+    changes:
+      - 2.7/*
+  script:
+    #- docker pull $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA
+    - exit 0
+
+deploy-openvpn-2.7:
+  stage: deploy
+  needs: ["test-openvpn-2.7"]
+  only:
+    refs:
+      - master
+    changes:
+      - 2.7/*
+  script:
+    - docker pull $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA
+    - docker tag $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:2.7
+    - docker push $CI_REGISTRY_IMAGE:2.7
+
+deploy-openvpn-2.7-to-hub:
+  stage: deploy
+  needs: ["test-openvpn-2.7"]
+  only:
+    refs:
+      - master
+    changes:
+      - 2.7/*
+  script:
+    - echo $DOCKER_HUB_PASSWORD |docker login -u $DOCKER_HUB_USER --password-stdin
+    - docker pull $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA
+    - docker tag $CI_REGISTRY_IMAGE:2.7-$CI_COMMIT_SHORT_SHA $DOCKER_HUB_REPOSITORY:2.7
+    - docker push $DOCKER_HUB_REPOSITORY:2.7
